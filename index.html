@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CuteBooth ✨ - Aplikasi Photobooth Online Lucu</title>
+  <!-- Google Fonts for Bubbly & Cute Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Animated Pastel Background -->
+  <div class="background-animation"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-emoji">📸</span>
+        <h1>CuteBooth<span class="sparkle">✨</span></h1>
+      </div>
+      <p class="subtitle">Buat strip foto lucu 2x3 kamu sendiri secara instan!</p>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Panel: Camera & Live Controls -->
+      <section class="panel camera-panel">
+        <div class="panel-header">
+          <i data-lucide="camera" class="icon-primary"></i>
+          <h2>Kamera</h2>
+        </div>
+
+        <!-- Camera Viewport -->
+        <div class="viewport-container">
+          <video id="webcam" autoplay playsinline muted class="webcam-feed"></video>
+          
+          <!-- Selected Frame Overlay (Live Preview) -->
+          <div id="frame-overlay" class="frame-overlay"></div>
+
+          <!-- Screen Flash Effect -->
+          <div id="camera-flash" class="camera-flash"></div>
+
+          <!-- Countdown Overlay -->
+          <div id="countdown-overlay" class="countdown-overlay hidden">
+            <span id="countdown-number">3</span>
+          </div>
+
+          <!-- Camera Error/Placeholder -->
+          <div id="camera-placeholder" class="camera-placeholder">
+            <i data-lucide="video-off" class="placeholder-icon"></i>
+            <p>Izinkan akses kamera untuk memulai photobooth</p>
+            <button id="btn-enable-camera" class="btn btn-primary btn-sm">
+              <i data-lucide="video"></i> Aktifkan Kamera
+            </button>
+          </div>
+        </div>
+
+        <!-- Capture Progress Indicators -->
+        <div class="progress-container">
+          <div class="progress-label">
+            <span>Foto Terambil:</span>
+            <span id="progress-text">0 / 6</span>
+          </div>
+          <div class="progress-dots">
+            <span class="dot" data-index="0"></span>
+            <span class="dot" data-index="1"></span>
+            <span class="dot" data-index="2"></span>
+            <span class="dot" data-index="3"></span>
+            <span class="dot" data-index="4"></span>
+            <span class="dot" data-index="5"></span>
+          </div>
+        </div>
+
+        <!-- Primary Camera Actions -->
+        <div class="camera-controls">
+          <button id="btn-start" class="btn btn-primary btn-lg">
+            <i data-lucide="play"></i> Mulai Sesi Foto
+          </button>
+          <button id="btn-retake-all" class="btn btn-danger hidden">
+            <i data-lucide="rotate-ccw"></i> Foto Ulang
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Panel: Results & Customization -->
+      <section class="panel result-panel">
+        <div class="panel-header">
+          <i data-lucide="image" class="icon-primary"></i>
+          <h2>Hasil Foto Strip</h2>
+        </div>
+
+        <!-- Result Container -->
+        <div class="result-container">
+          <!-- Live Grid (Shown while taking photos or when finished) -->
+          <div id="photo-strip-preview" class="photo-strip-preview polaroid-shadow">
+            <!-- Inner Collage Area -->
+            <div id="collage-grid" class="collage-grid frame-style-classic">
+              <!-- 6 slots for photos -->
+              <div class="photo-slot empty" data-slot="0">
+                <div class="slot-placeholder">1</div>
+              </div>
+              <div class="photo-slot empty" data-slot="1">
+                <div class="slot-placeholder">2</div>
+              </div>
+              <div class="photo-slot empty" data-slot="2">
+                <div class="slot-placeholder">3</div>
+              </div>
+              <div class="photo-slot empty" data-slot="3">
+                <div class="slot-placeholder">4</div>
+              </div>
+              <div class="photo-slot empty" data-slot="4">
+                <div class="slot-placeholder">5</div>
+              </div>
+              <div class="photo-slot empty" data-slot="5">
+                <div class="slot-placeholder">6</div>
+              </div>
+            </div>
+            <!-- Caption area inside strip -->
+            <div class="strip-footer">
+              <input type="text" id="strip-caption" value="CuteBooth ✨ 2026" placeholder="Tulis caption-mu disini...">
+            </div>
+          </div>
+        </div>
+
+        <!-- Customization Tabs / Sections (Active after photos taken or during preview) -->
+        <div class="customization-panel">
+          <!-- Step 1: Choose Frame -->
+          <div class="custom-section">
+            <h3><i data-lucide="palette"></i> 1. Pilih Bingkai Lucu</h3>
+            <div class="selector-scroll frame-selector" id="frame-selector">
+              <!-- Frame items will be generated by JS -->
+            </div>
+          </div>
+
+          <!-- Step 2: Choose Filter -->
+          <div class="custom-section">
+            <h3><i data-lucide="sparkles"></i> 2. Pilih Filter Foto</h3>
+            <div class="selector-scroll filter-selector" id="filter-selector">
+              <button class="filter-item active" data-filter="none">
+                <div class="filter-preview filter-none"></div>
+                <span>Normal</span>
+              </button>
+              <button class="filter-item" data-filter="retro">
+                <div class="filter-preview filter-retro"></div>
+                <span>Vintage</span>
+              </button>
+              <button class="filter-item" data-filter="noir">
+                <div class="filter-preview filter-noir"></div>
+                <span>B&W</span>
+              </button>
+              <button class="filter-item" data-filter="dreamy">
+                <div class="filter-preview filter-dreamy"></div>
+                <span>Dreamy</span>
+              </button>
+              <button class="filter-item" data-filter="warm">
+                <div class="filter-preview filter-warm"></div>
+                <span>Warm</span>
+              </button>
+              <button class="filter-item" data-filter="cyber">
+                <div class="filter-preview filter-cyber"></div>
+                <span>Cyberpunk</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Save and Share Actions -->
+          <div class="action-buttons-container disabled" id="action-buttons-container">
+            <button id="btn-download" class="btn btn-success btn-lg">
+              <i data-lucide="download"></i> Simpan Foto
+            </button>
+            <button id="btn-print" class="btn btn-info btn-lg">
+              <i data-lucide="printer"></i> Cetak Foto
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Dibuat dengan ❤️ untuk momen serumu. CuteBooth © 2026.</p>
+    </footer>
+  </div>
+
+  <!-- Hidden canvas used for high-res rendering of the photo strip -->
+  <canvas id="collage-canvas" class="hidden-canvas"></canvas>
+
+  <!-- Main JavaScript App -->
+  <script src="app.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
